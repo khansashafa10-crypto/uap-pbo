@@ -1,0 +1,203 @@
+ADVANCED PARKING MANAGEMENT SYSTEM - TESTCASES
+Soal 3 (Minimal + Tambahan)
+Catatan:
+- Durasi parkir dimasukkan manual saat Unpark (jam bulat).
+- Ticket ID akan bertambah T1, T2, T3, ... tergantung urutan park.
+
+========================================
+TESTCASE 1 (MINIMAL): Park Motor -> RegularSlot, bayar saat Unpark
+========================================
+Steps:
+1) Menu: 1 (Register vehicle and park)
+   Plate: MTR1
+   Owner: A
+   Vehicle type: 1 (Motorcycle)
+   Expected: Park success! Ticket ID: T1 (atau ticket berikutnya)
+
+2) Menu: 2 (Unpark)
+   Ticket ID: T1
+   Duration hours: 3
+Expected Output:
+- Slot type: Regular
+- Cost: 2000 * 3 = Rp 6000
+
+========================================
+TESTCASE 2 (MINIMAL): Park EV chargingRequired=true -> EVSlot + charging fee
+========================================
+Steps:
+1) Menu: 1
+   Plate: EV1
+   Owner: B
+   Vehicle type: 3 (EV)
+   Charging required: 1 (Yes)
+   Expected: Ticket ID: T2
+
+2) Menu: 2
+   Ticket ID: T2
+   Duration hours: 2
+Expected Output:
+- Slot type: EV
+- Cost: 4000 * 2 + 3000 = Rp 11000
+
+========================================
+TESTCASE 3 (MINIMAL): Reserve VIP + Park VIP Car -> VIPSlot + surcharge
+========================================
+Steps:
+1) Menu: 3 (Reserve VIP slot)
+   Plate to reserve: VIPA
+   Reservation duration: 2
+   Expected: VIP reservation OK for plate VIPA
+
+2) Menu: 1 (Register & park)
+   Plate: VIPA
+   Owner: C
+   Vehicle type: 2 (Car)
+   VIP park?: 1 (Yes)
+   Expected: Park success! Ticket ID: T3
+
+3) Menu: 2 (Unpark)
+   Ticket ID: T3
+   Duration hours: 2
+Expected Output:
+- Slot type: VIP
+- Base hourly = 5000 * 2 = 10000
+- VIP surcharge 50% hourly = 0.5 * 10000 = 5000
+- Total = 15000
+- Cost: Rp 15000
+
+========================================
+TESTCASE 4 (MINIMAL): Park saat slot EV penuh -> NoAvailableSlotException
+========================================
+Setup:
+- Sistem punya 2 EVSlot total (misal E1-01 dan E2-01).
+Steps:
+1) Park EV pertama (charging 0 boleh):
+   Menu 1
+   Plate: EV2
+   Owner: D
+   Type: 3
+   Charging required: 0
+   Expected: Ticket ID: T4
+
+2) Park EV kedua:
+   Menu 1
+   Plate: EV3
+   Owner: E
+   Type: 3
+   Charging required: 0
+   Expected: Ticket ID: T5
+
+3) Park EV ketiga (harus gagal karena EV slot habis):
+   Menu 1
+   Plate: EV4
+   Owner: F
+   Type: 3
+   Charging required: 1
+Expected Output:
+- Error: Tidak ada slot tersedia untuk tipe kendaraan ini.
+- Exception: NoAvailableSlotException
+
+========================================
+TESTCASE 5 (MINIMAL): Reserve VIP saat VIP penuh -> ReservationException
+========================================
+Setup:
+- Sistem punya 2 VIPSlot total (misal V1-01 dan V2-01).
+Steps:
+1) Reserve VIP pertama:
+   Menu 3
+   Plate: VIPB
+   Duration: 2
+   Expected: OK
+
+2) Reserve VIP kedua:
+   Menu 3
+   Plate: VIPC
+   Duration: 2
+   Expected: OK
+
+3) Reserve VIP ketiga (harus gagal karena VIP slot reservasi habis):
+   Menu 3
+   Plate: VIPD
+   Duration: 2
+Expected Output:
+- Error: VIP slot penuh / tidak tersedia untuk reservasi.
+- Exception: ReservationException
+
+========================================
+TESTCASE 6 (MINIMAL): Unpark ticket invalid -> InvalidTicketException
+========================================
+Steps:
+1) Menu: 2 (Unpark)
+   Ticket ID: T999
+   Duration hours: 2
+Expected Output:
+- Error: Ticket ID tidak valid / tidak ditemukan.
+- Exception: InvalidTicketException
+
+========================================
+TESTCASE 7 (MINIMAL): Durasi > 24 jam -> Diskon 10%
+========================================
+Steps:
+1) Menu: 1
+   Plate: CARX
+   Owner: G
+   Vehicle type: 2 (Car)
+   VIP park?: 0 (No)
+   Expected: Ticket ID: T6 (atau berikutnya)
+
+2) Menu: 2
+   Ticket ID: T6
+   Duration hours: 30
+Expected Output:
+- Base: 5000 * 30 = 150000
+- Discount 10%: 150000 * 0.90 = 135000
+- Cost: Rp 135000
+
+========================================
+TESTCASE 8 (TAMBAHAN): Park VIP tanpa reservasi -> ReservationException
+========================================
+Steps:
+1) Menu: 1
+   Plate: VIPX
+   Owner: H
+   Vehicle type: 2 (Car)
+   VIP park?: 1 (Yes)
+Expected Output:
+- Error: VIP belum di-reserve untuk plate ini / VIP slot tidak tersedia.
+- Exception: ReservationException
+
+========================================
+TESTCASE 9 (TAMBAHAN): Park Motor sampai penuh -> NoAvailableSlotException
+========================================
+Setup:
+- Total RegularSlot = 4 (R1-01, R1-02, R2-01, R2-02).
+Steps:
+1) Park 4 motor:
+   M1, M2, M3, M4 (Menu 1, type 1)
+   Expected: semua sukses
+
+2) Park motor ke-5:
+   Menu 1
+   Plate: M5
+   Owner: Z
+   Type: 1
+Expected Output:
+- Error: Tidak ada slot tersedia untuk tipe kendaraan ini.
+- Exception: NoAvailableSlotException
+
+========================================
+TESTCASE 10 (TAMBAHAN): EV chargingRequired=false -> tanpa charging fee
+========================================
+Steps:
+1) Menu: 1
+   Plate: EVNF
+   Owner: I
+   Type: 3
+   Charging required: 0
+   Expected: Ticket ID: T?
+
+2) Menu: 2
+   Ticket: T?
+   Duration: 2
+Expected Output:
+- Cost: 4000 * 2 = 8000
